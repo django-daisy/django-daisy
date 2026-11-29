@@ -41,6 +41,15 @@
             </a>
         </li>
 
+        {% for link in daisy_admin_links %}
+            <li>
+                <a href="{{ link.url }}"{% if request.path == link.url %} class="menu-active" aria-current="page"{% endif %}>
+                    {% if link.icon %}<i class="{{ link.icon }}" aria-hidden="true"></i>{% endif %}
+                    {{ link.label }}
+                </a>
+            </li>
+        {% endfor %}
+
         <!-- App list -->
         {% for app in app_list %}
 

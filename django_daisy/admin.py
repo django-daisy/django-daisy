@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.urls import NoReverseMatch, path, reverse
 from django.views.decorators.http import require_GET
 from django.utils.decorators import method_decorator
+from django.utils.module_loading import import_string
 from django.views.decorators.csrf import csrf_exempt
 
 from django_daisy.module_settings import (
@@ -125,6 +126,12 @@ class DaisyAdminSite(admin.AdminSite):
 
         return modified_app_dict
 
+    def get_admin_links(self, request):
+        if not self.has_permission(request):
+            return []
+        links = (import_string(path)(self, request) for path in DAISY_SETTINGS.get("ADMIN_LINKS", ()))
+        return [link for link in links if link]
+
     def each_context(self, request):
         context = super().each_context(request)
         search_url = None
@@ -148,6 +155,7 @@ class DaisyAdminSite(admin.AdminSite):
             "can_delete_popup": "",
             "use_i18n": getattr(settings, "USE_I18N", False),
             "global_search_url": search_url,
+            "daisy_admin_links": self.get_admin_links(request),
         }
 
     def get_logo(self, request):

@@ -428,3 +428,15 @@ Override `DaisyAdminSite.get_global_search_config(request)` to choose enabled
 models per request. The feature does not add models or require migrations. The
 admin site's own `admin_view` protects the search endpoint; projects using a
 custom site must subclass `DaisyAdminSite` to use it.
+
+
+## Admin tools for agents
+
+Django Daisy exposes a transport-independent API in `django_daisy.tools`.
+Its built-in tools discover registered models and use the active
+`ModelAdmin` for search, permissions, forms, inlines, bulk edits, and
+actions. Project tools can be added with `AdminTool`.
+
+The separately distributed `django-daisy-mcp` app adds an opt-in MCP endpoint
+and an admin chat page. See the plugin's setup instructions for configuration,
+staff access, and deployment.

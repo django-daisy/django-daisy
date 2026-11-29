@@ -23,6 +23,9 @@ classifiers = [
 # Declare fields that are dynamically set
 dynamic = ["version"]
 
+[project.urls]
+Homepage = "https://github.com/hypy13/django-daisy"
+
 [tool.setuptools.packages.find]
 include = ["django_daisy*"]
 namespaces = false
