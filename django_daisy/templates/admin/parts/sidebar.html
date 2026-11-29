@@ -41,49 +41,50 @@
             </a>
         </li>
 
-        {% for link in daisy_admin_links %}
-            <li>
-                <a href="{{ link.url }}"{% if request.path == link.url %} class="menu-active" aria-current="page"{% endif %}>
-                    {% if link.icon %}<i class="{{ link.icon }}" aria-hidden="true"></i>{% endif %}
-                    {{ link.label }}
-                </a>
-            </li>
-        {% endfor %}
+        {% for entry in daisy_sidebar_entries|default:app_list %}
+            {% if entry.models %}
+                {% if entry.divider_title %}
+                    <div class="divider text-base-content/40 menu-title divider-start">{{ entry.divider_title|safe }}</div>
+                {% endif %}
 
-        <!-- App list -->
-        {% for app in app_list %}
+                {% if entry.models|length == 1 %}
+                    <li>
+                        <a class="{% if entry.models.0.admin_url in request.path|urlencode %} menu-active{% endif %}"
+                           href="{{ entry.models.0.admin_url }}">
+                            <i class="{{ entry.icon }}"></i>
+                            {{ entry.name }}
+                        </a>
+                    </li>
 
-            {% if app.divider_title %}
-                <div class="divider text-base-content/40 menu-title divider-start">{{ app.divider_title|safe }}</div>
-            {% endif %}
-
-            {% if app.models|length == 1 %}
-                <li>
-                    <a class="{% if app.models.0.admin_url in request.path|urlencode %} menu-active{% endif %}"
-                       href="{{ app.models.0.admin_url }}">
-                        <i class="{{ app.icon }}"></i>
-                        {{ app.name }}
-                    </a>
-                </li>
-
+                {% else %}
+                    <li class="mb-2">
+                        <details {% if entry.link_active or entry.app_url in request.path|urlencode %} open {% endif %}>
+                            <summary>
+                                <i class="{{ entry.icon }}"></i>
+                                {{ entry.name }}
+                            </summary>
+                            <ul>
+                                {% for model in entry.models %}
+                                    <li class="model-{{ model.object_name|lower }}">
+                                        <a class="{% if model.admin_url in request.path|urlencode %} menu-active {% endif %}"
+                                           href="{{ model.admin_url }}">
+                                            {{ model.name }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                    </li>
+                {% endif %}
             {% else %}
-                <li class="mb-2">
-                    <details {% if app.app_url in request.path|urlencode %} open {% endif %}>
-                        <summary>
-                            <i class="{{ app.icon }}"></i>
-                            {{ app.name }}
-                        </summary>
-                        <ul>
-                            {% for model in app.models %}
-                                <li class="model-{{ model.object_name|lower }}">
-                                    <a class="{% if model.admin_url in request.path|urlencode %} menu-active {% endif %}"
-                                       href="{{ model.admin_url }}">
-                                        {{ model.name }}
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </details>
+                {% if entry.divider_title %}
+                    <li class="divider text-base-content/40 menu-title divider-start">{{ entry.divider_title }}</li>
+                {% endif %}
+                <li>
+                    <a href="{{ entry.url }}"{% if request.path == entry.url %} class="menu-active" aria-current="page"{% endif %}>
+                        {% if entry.icon %}<i class="{{ entry.icon }}" aria-hidden="true"></i>{% endif %}
+                        {{ entry.label }}
+                    </a>
                 </li>
             {% endif %}
         {% endfor %}
