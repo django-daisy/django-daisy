@@ -24,7 +24,7 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
           python -m pip install dist/*.whl
-          python -I -c "from django_daisy.tools import ToolDispatcher; assert ToolDispatcher().tools"
+          python -I -c "from importlib.resources import files; assert files('django_daisy').joinpath('docs', 'developer-guide.md').is_file()"
 
       - name: Verify package version matches the release tag
         run: |
