@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1
+
+- Refocused the README and bundled developer guide on Django Daisy’s admin theme and configuration.
+
 ## 2.2.0
 
 ### Added

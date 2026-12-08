@@ -242,20 +242,3 @@ dictionaries use `label`, `url`, and optional `icon`.
 
 - [Django TinyMCE Editor](https://pypi.org/project/django-tinymce-editor/)
   adds rich-text editing.
-- [Django Admin MCP](https://pypi.org/project/django-admin-mcp/) adds an
-  optional admin chat and MCP transport.
-
-For integrations in Python, Daisy's public `django_daisy.tools` module
-exposes `AdminTool`, `ToolContext`, `ToolDispatcher`, and `WritePlan`.
-Use the active admin site and authenticated Django request. For example,
-to discover the read tools available to the current staff user:
-
-```python
-from django.contrib import admin
-from django_daisy.tools import ToolContext, ToolDispatcher
-
-
-def available_admin_tools(request):
-    context = ToolContext(site=admin.site, request=request)
-    return ToolDispatcher().catalog(context)
-```
