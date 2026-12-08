@@ -33,6 +33,15 @@ class ToolContext:
     open_upload: Optional[Callable] = None
     audit: Optional[Callable] = None
 
+    allowed_models: Optional[FrozenSet[str]] = None
+    writable_models: Optional[FrozenSet[str]] = None
+
+    def allows_model(self, label):
+        return label not in self.excluded_models and (self.allowed_models is None or label in self.allowed_models)
+
+    def allows_write_model(self, label):
+        return self.allows_model(label) and (self.writable_models is None or label in self.writable_models)
+
     @property
     def user(self):
         return self.request.user
@@ -46,6 +55,7 @@ class WritePlan:
     state: object
     apply: Callable
     database: str = "default"
+    receipt: Optional[Callable] = None
 
 
 @dataclass(frozen=True)
@@ -56,6 +66,8 @@ class AdminTool:
     handler: Callable
     permission: Callable
     writes: bool = False
+    model: Optional[str] = None
+    receipt_status: Optional[Callable] = None
 
     def descriptor(self):
         return {
@@ -131,12 +143,20 @@ class ToolDispatcher:
             raise ImproperlyConfigured("Project tools require a JSON Schema validator.")
 
     def _authorized(self, context, tool):
+        from .admin import registered
+
         user = context.user
         return (
             user.is_active and user.is_staff and context.site.has_permission(context.request)
-            and "read" in context.scopes and tool.permission(context)
+            and "read" in context.scopes
+            and (tool.model is None or any(admin.opts.label_lower == tool.model for admin in registered(context)))
+            and (tool.name.startswith("admin_") or tool.model is not None or (
+                context.allowed_models is None and (not tool.writes or context.writable_models is None)
+            ))
+            and tool.permission(context)
             and (not tool.writes or (
                 "write" in context.scopes and self.preview_store is not None
+                and (tool.model is None or context.allows_write_model(tool.model))
                 and (context.write_operations is None or tool.name in context.write_operations)
             ))
         )
@@ -170,6 +190,12 @@ class ToolDispatcher:
                 },
             ])
         return descriptors
+
+    def job_status(self, context, operation, metadata):
+        tool = self.tools.get(operation)
+        if tool and tool.writes and tool.receipt_status is not None and self._authorized(context, tool):
+            return tool.receipt_status(context, metadata)
+        return None
 
     def _validate(self, schema, arguments):
         if not isinstance(arguments, dict):
@@ -222,12 +248,20 @@ class ToolDispatcher:
     def _write(self, context, name, tool, arguments):
         inputs = arguments["inputs"]
         self._validate(tool.input_schema, inputs)
+        if tool.name.startswith("admin_") and not context.allows_write_model(inputs["model"]):
+            raise ToolError("not_found", "Operation is unavailable for this model.")
         if name == "admin_preview_change":
             plan = tool.handler(context, inputs)
+            create_plan = getattr(self.preview_store, "create_plan", None)
+            if create_plan is not None:
+                return create_plan(tool.name, inputs, plan)
             key = self.preview_store.create(tool.name, inputs, plan.state, plan.database)
             return {"preview_id": key, "changes": plan.summary}
         key = arguments["preview_id"]
         database = self.preview_store.claim(key, tool.name, inputs)
+        finish_in_transaction = getattr(self.preview_store, "finish_in_transaction", None)
+        finished = False
+        metadata = {}
         try:
             with transaction.atomic(using=database):
                 # Reload and lock the targets before comparing them to the preview.
@@ -235,9 +269,23 @@ class ToolDispatcher:
                 if plan.database != database:
                     raise ToolError("stale_preview", "The write database changed. Create a new preview.")
                 self.preview_store.check_state(key, plan.state)
+                check_summary = getattr(self.preview_store, "check_summary", None)
+                if check_summary is not None:
+                    check_summary(plan.summary)
                 response = plan.apply()
+                if finish_in_transaction is not None:
+                    metadata = plan.receipt(response) if plan.receipt is not None else (
+                        {key: response[key] for key in ("id", "ids", "url", "deleted") if key in response}
+                        if tool.name.startswith("admin_") and isinstance(response, dict) else {}
+                    )
+                    finished = finish_in_transaction(key, database, metadata)
         except Exception:
             self.preview_store.finish(key, "failed")
             raise
-        self.preview_store.finish(key, "committed")
+        if not finished:
+            finish_committed = getattr(self.preview_store, "finish_committed", None)
+            if finish_committed is None:
+                self.preview_store.finish(key, "committed")
+            else:
+                finish_committed(key, metadata)
         return response

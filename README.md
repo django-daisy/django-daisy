@@ -441,6 +441,52 @@ Its built-in tools discover registered models and use the active
 `ModelAdmin` for search, permissions, forms, inlines, bulk edits, and
 actions. Project tools can be added with `AdminTool`.
 
+### Read and reporting tools
+
+- `admin_list_records` accepts optional `fields` with up to 20 concrete field
+  names. For example, use
+  `{"model":"auth.user","fields":["username","date_joined"],"limit":20}`.
+  Omitting `fields` uses the admin's list display. Use the returned
+  `next_offset` to fetch the next page.
+- `admin_aggregate` computes `count`, `sum`, `avg`, `min`, or `max` over
+  records visible through the active admin. Use a numeric `field` for
+  metrics other than count. Omit `group_by` for one overall result, or use a
+  concrete field, readable foreign key, or date field with `__year`,
+  `__month`, `__week`, or `__day` in the active time zone. For example, use
+  `{"model":"auth.user","group_by":"date_joined__month","metric":"count"}`.
+  Both tools accept enabled admin search and allowlisted filters.
+  Aggregation returns `columns`, `rows`, chart `labels` and `values`, and a
+  `truncated` indicator. Set `limit` from 1 to 50 (default 24) and order by
+  `value_desc`, `value_asc`, `label_asc`, or `label_desc`. Date buckets
+  default to ascending label order and other groups to descending value.
+  Admins with custom object permission hooks can use row-level reads.
+  Aggregation returns a permission-support error for those admins.
+
 The separately distributed `django-daisy-mcp` app adds an opt-in MCP endpoint
 and an admin chat page. See the plugin's setup instructions for configuration,
 staff access, and deployment.
+
+### Relationships, batch reads, and typed actions
+
+- Set `agent_relationships` on a `ModelAdmin`, or implement
+  `get_agent_relationships(request)` for request-specific configuration. Use
+  Django model field names, including reverse query names. The related model
+  must be available on the same admin site. `admin_describe_model` lists the
+  available relationships, field labels, filter parameters and supported
+  choices, and named sort fields.
+- Use `admin_list_related_records` with `model`, `id`, and `relationship`.
+  Its search, filters, selected fields, sorting, and pagination apply to the
+  target admin. Use `sort=["-name"]` with a name from `sort_fields` for named
+  descending ordering. Both list tools return `next_offset`. Use
+  `admin_get_records` to retrieve up to 50 explicit IDs and optional fields in
+  one call. Missing and inaccessible IDs share the `unavailable_ids` result.
+- Pass `metrics=[{"metric":"count"},{"metric":"sum","field":"quantity"}]` to
+  `admin_aggregate` for several measures in one query. Value ordering and
+  chart values use the first measure. The table includes all requested
+  measures.
+- Declare `AdminTool(model="app.model", writes=True, ...)` for a typed action
+  bound to a registered model. The model binding gates tool availability. The
+  permission callback and handler still own the domain permission checks.
+  Use the public `get_admin` and `get_record` helpers to reuse admin scoping
+  and record locking. Have the handler build a `WritePlan` and call the
+  project's service function from its apply callback.

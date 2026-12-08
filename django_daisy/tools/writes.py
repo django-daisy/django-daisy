@@ -54,7 +54,10 @@ def _field_schema(context, admin, fields):
         if isinstance(field, forms.FileField):
             entry["format"] = {"upload_id": "upload ID", "clear": "true to clear an optional file"}
         if isinstance(field, (forms.ModelChoiceField, forms.ModelMultipleChoiceField)):
-            entry["related_model"] = field.queryset.model._meta.label_lower
+            label = field.queryset.model._meta.label_lower
+            if not context.allows_model(label):
+                continue
+            entry["related_model"] = label
         elif isinstance(field, forms.ChoiceField):
             entry["choices"] = [
                 {"value": str(value), "label": str(label)}
@@ -99,6 +102,8 @@ def describe_forms(context, admin, pk):
         return result
     result["fields"] = _field_schema(context, admin, _form_class(admin, request, obj, obj is not None).base_fields)
     for prefix, formset, inline in _inline_classes(admin, request, obj):
+        if not context.allows_write_model(inline.opts.label_lower):
+            continue
         result["inlines"][prefix] = {
             "model": inline.opts.label_lower,
             "fields": _field_schema(context, inline, formset.form.base_fields),
@@ -115,7 +120,7 @@ def read_inlines(context, admin, obj):
     request = context.request
     result = {}
     for prefix, formset_class, inline in _inline_classes(admin, request, obj):
-        if inline.opts.label_lower in context.excluded_models or not inline.has_view_or_change_permission(request, obj):
+        if not context.allows_model(inline.opts.label_lower) or not inline.has_view_or_change_permission(request, obj):
             continue
         formset = formset_class(**admin.get_formset_kwargs(request, obj, inline, prefix))
         allowed_fields = [
@@ -172,11 +177,11 @@ def _scalar(value):
 def _restrict_choices(context, field):
     if not isinstance(field, (forms.ModelChoiceField, forms.ModelMultipleChoiceField)):
         return
+    if not context.allows_model(field.queryset.model._meta.label_lower):
+        field.queryset = field.queryset.none()
+        return
     related = context.site._registry.get(field.queryset.model)
     if related is None:
-        return
-    if related.opts.label_lower in context.excluded_models:
-        field.queryset = field.queryset.none()
         return
     field.queryset = field.queryset.filter(
         pk__in=related.get_queryset(context.request).order_by().values("pk")
@@ -220,7 +225,7 @@ def _payload(context, admin, form, values, data, files, copy=False, formset=Fals
                 hidden_field(context, admin, name)
                 or isinstance(field.widget, forms.PasswordInput)
                 or (isinstance(field, forms.ModelChoiceField)
-                    and field.queryset.model._meta.label_lower in context.excluded_models)
+                    and not context.allows_model(field.queryset.model._meta.label_lower))
             ):
                 continue
         value = values[name] if supplied else form.initial.get(name, field.initial)
@@ -322,7 +327,7 @@ def _build_inlines(context, admin, parent, source, copy, entries, data, files, l
     for prefix, formset_class, inline in _inline_classes(admin, request, parent if source is not None and not copy else None):
         rows = entries.get(prefix)
         remaining.discard(prefix)
-        if inline.opts.label_lower in context.excluded_models:
+        if not context.allows_write_model(inline.opts.label_lower):
             if rows:
                 raise ToolError("invalid_input", "Inline is unavailable.")
             continue
@@ -547,7 +552,7 @@ def delete_plan(context, arguments, lock=False):
         raise ToolError("limit_exceeded", "Use Django admin to delete this selection with a large cascade.")
     for model, group in sorted(collector.model_objs.items(), key=lambda item: item[0]._meta.label_lower):
         registered_admin = context.site._registry.get(model)
-        if model._meta.label_lower in context.excluded_models or (
+        if not context.allows_write_model(model._meta.label_lower) or (
             registered_admin and any(
                 not registered_admin.get_queryset(request).filter(pk=obj.pk).exists()
                 or not registered_admin.has_delete_permission(request, obj)
