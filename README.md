@@ -1,8 +1,16 @@
-# Django Daisy v2.1 🌼
+# Django Daisy v2.2 🌼
 
 ![Test Status](https://github.com/django-daisy/django-daisy/actions/workflows/tox_test.yml/badge.svg)
 [![Published on Django Packages](https://img.shields.io/badge/Published%20on-Django%20Packages-0c3c26)](https://djangopackages.org/packages/p/django-daisy/)
 ![PyPI Downloads](https://badgen.net/pypi/dm/django-daisy)
+
+## What's new in 2.2.0
+
+- **JSON editing** with a CodeMirror source editor for standard Django JSON fields and a formatted read-only preview.
+- **Admin tools** add batch reads, related records, named sorting, grouped reporting, and model-bound write tools.
+- **Developer guide** ships with the wheel for offline use.
+
+[Full release notes](https://github.com/django-daisy/django-daisy/blob/v2.2.0/CHANGELOG.md)
 
 ## What's new in 2.1.0
 
