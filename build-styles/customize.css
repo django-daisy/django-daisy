@@ -13,6 +13,10 @@
 [data-theme=dracula] *
 ));
 
+[data-theme="cupcake"] {
+    --radius-box: .75rem;
+}
+
 /* ─── Typography ─────────────────────────────────────────── */
 
 body {

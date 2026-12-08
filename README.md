@@ -1,6 +1,6 @@
 # Django Daisy v2.1 🌼
 
-![Test Status](https://github.com/hypy13/django-daisy/actions/workflows/tox_test.yml/badge.svg)
+![Test Status](https://github.com/django-daisy/django-daisy/actions/workflows/tox_test.yml/badge.svg)
 [![Published on Django Packages](https://img.shields.io/badge/Published%20on-Django%20Packages-0c3c26)](https://djangopackages.org/packages/p/django-daisy/)
 ![PyPI Downloads](https://badgen.net/pypi/dm/django-daisy)
 
@@ -21,7 +21,7 @@
 
 **RTL Demo:** https://hypy13-django-daisy.hf.space/fa/admin/
 
-![ScreenShot](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/change_form.png)
+![ScreenShot](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/change_form.png)
 
 ---
 
@@ -73,8 +73,12 @@ Version 2.0 brings major improvements in performance, design, and user experienc
 
 ## ⚙️ Compatibility
 
-- **Django:** 3.2 - 6.1 fully supported
+- **Django:** 4.0–6.1
 - **Python:** 3.8+
+
+For Python 3.8, use Django 4.2. It is the last Django series that supports Python 3.8.
+
+Projects still on Django 3.2 can pin `django-daisy==2.1.0` while upgrading Django.
 
 ---
 
@@ -106,6 +110,25 @@ INSTALLED_APPS = [
 ```
 
 That's it! Your admin now has a modern, beautiful interface.
+
+### Using Django Daisy with an AI coding assistant
+
+The [developer guide](https://github.com/django-daisy/django-daisy/blob/main/django_daisy/docs/developer-guide.md)
+covers settings, admin customization, fields, dashboard hooks, and search.
+The wheel includes the guide for its own version, so you can use it offline.
+
+Run this from your Django project's Python environment to find the installed
+guide, then give the printed path to your assistant:
+
+```bash
+python -c "from importlib.util import find_spec; from pathlib import Path; print(Path(find_spec('django_daisy').origin).with_name('docs') / 'developer-guide.md')"
+```
+
+If your project uses an `AGENTS.md`, you can add this instruction:
+
+> When configuring Django Daisy, check the installed `django-daisy` version
+> and read `django_daisy/docs/developer-guide.md` from the project's Python
+> environment. Use the settings, imports, and extension hooks in that guide.
 
 ---
 
@@ -309,16 +332,16 @@ Use `django-tinymce-editor` to add rich text editing to Django Daisy. [PyPI](htt
 <summary><strong>View Gallery</strong></summary>
 
 **Listing View:**
-![Listing View](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/listing.png)
+![Listing View](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/listing.png)
 
 **Change Form:**
-![Change Form](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/change_form.png)
+![Change Form](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/change_form.png)
 
 **Mobile Responsive:**
-![Mobile View](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/mobile.png)
+![Mobile View](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/mobile.png)
 
 **Dark Theme:**
-![Dark Theme](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/dark_theme.png)
+![Dark Theme](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/dark_theme.png)
 
 </details>
 
@@ -428,3 +451,61 @@ Override `DaisyAdminSite.get_global_search_config(request)` to choose enabled
 models per request. The feature does not add models or require migrations. The
 admin site's own `admin_view` protects the search endpoint; projects using a
 custom site must subclass `DaisyAdminSite` to use it.
+
+
+## Admin tools for agents
+
+Django Daisy exposes a transport-independent API in `django_daisy.tools`.
+Its built-in tools discover registered models and use the active
+`ModelAdmin` for search, permissions, forms, inlines, bulk edits, and
+actions. Project tools can be added with `AdminTool`.
+
+### Read and reporting tools
+
+- `admin_list_records` accepts optional `fields` with up to 20 concrete field
+  names. For example, use
+  `{"model":"auth.user","fields":["username","date_joined"],"limit":20}`.
+  Omitting `fields` uses the admin's list display. Use the returned
+  `next_offset` to fetch the next page.
+- `admin_aggregate` computes `count`, `sum`, `avg`, `min`, or `max` over
+  records visible through the active admin. Use a numeric `field` for
+  metrics other than count. Omit `group_by` for one overall result, or use a
+  concrete field, readable foreign key, or date field with `__year`,
+  `__month`, `__week`, or `__day` in the active time zone. For example, use
+  `{"model":"auth.user","group_by":"date_joined__month","metric":"count"}`.
+  Both tools accept enabled admin search and allowlisted filters.
+  Aggregation returns `columns`, `rows`, chart `labels` and `values`, and a
+  `truncated` indicator. Set `limit` from 1 to 50 (default 24) and order by
+  `value_desc`, `value_asc`, `label_asc`, or `label_desc`. Date buckets
+  default to ascending label order and other groups to descending value.
+  Admins with custom object permission hooks can use row-level reads.
+  Aggregation returns a permission-support error for those admins.
+
+The separately distributed `django-daisy-mcp` app adds an opt-in MCP endpoint
+and an admin chat page. See the plugin's setup instructions for configuration,
+staff access, and deployment.
+
+### Relationships, batch reads, and typed actions
+
+- Set `agent_relationships` on a `ModelAdmin`, or implement
+  `get_agent_relationships(request)` for request-specific configuration. Use
+  Django model field names, including reverse query names. The related model
+  must be available on the same admin site. `admin_describe_model` lists the
+  available relationships, field labels, filter parameters and supported
+  choices, and named sort fields.
+- Use `admin_list_related_records` with `model`, `id`, and `relationship`.
+  Its search, filters, selected fields, sorting, and pagination apply to the
+  target admin. Use `sort=["-name"]` with a name from `sort_fields` for named
+  descending ordering. Both list tools return `next_offset`. Use
+  `admin_get_records` to retrieve up to 50 explicit IDs and optional fields in
+  one call. Missing and inaccessible IDs share the `unavailable_ids` result.
+- Pass `metrics=[{"metric":"count"},{"metric":"sum","field":"quantity"}]` to
+  `admin_aggregate` for several measures in one query. Value ordering and
+  chart values use the first measure. The table includes all requested
+  measures.
+- Declare `AdminTool(model="app.model", writes=True, ...)` for a typed action
+  bound to a registered model. The model binding gates tool availability. The
+  permission callback and handler still own the domain permission checks.
+  Use the public `get_admin` and `get_record` helpers to reuse admin scoping
+  and record locking. Have the handler build a `WritePlan` and call the
+  project's service function from its apply callback.

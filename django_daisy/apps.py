@@ -5,6 +5,7 @@ from django.contrib.admin import sites
 from django.utils.module_loading import import_string
 
 from django_daisy import module_settings  # noqa, load module settings
+from django_daisy.fields.json_editor_field import install_json_source_editor
 
 if default_admin_site := getattr(settings, 'DEFAULT_ADMIN_SITE_CLASS', None):
     AdminSiteClass = import_string(default_admin_site)
@@ -17,6 +18,8 @@ class DefaultAppConfig(AppConfig):
     default = True
 
     def ready(self):
+        install_json_source_editor()
+
         site = AdminSiteClass()
         from .logentry_admin import LogentryAdmin  # noqate
         from django.contrib.admin.models import LogEntry  # noqate
@@ -29,3 +32,6 @@ class DefaultAppConfig(AppConfig):
 
 class BasicAppConfig(AppConfig):
     name = "django_daisy"
+
+    def ready(self):
+        install_json_source_editor()

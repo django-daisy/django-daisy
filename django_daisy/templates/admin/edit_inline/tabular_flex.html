@@ -54,7 +54,7 @@
                                         {{ field.label_tag|add_class:'label-text  !inline-block relative' }}
                                     </label>
                                     {% if field.is_readonly %}
-                                        <p>{{ field.contents }}</p>
+                                        {% readonly_field_contents field %}
                                     {% else %}
                                         {{ field.field }}
                                     {% endif %}
