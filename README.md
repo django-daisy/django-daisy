@@ -73,8 +73,12 @@ Version 2.0 brings major improvements in performance, design, and user experienc
 
 ## ⚙️ Compatibility
 
-- **Django:** 3.2 - 6.1 fully supported
+- **Django:** 4.0–6.1
 - **Python:** 3.8+
+
+For Python 3.8, use Django 4.2. It is the last Django series that supports Python 3.8.
+
+Projects still on Django 3.2 can pin `django-daisy==2.1.0` while upgrading Django.
 
 ---
 

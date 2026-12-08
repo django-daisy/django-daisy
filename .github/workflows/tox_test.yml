@@ -1,35 +1,36 @@
-name: Test Compatibility on Tag Release
+name: Test Compatibility
 
 on:
+  pull_request:
   push:
     branches:
       - main
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     strategy:
-      max-parallel: 3
       matrix:
-        python-version: [3.12]
-        django-version: ['5.0']
+        include:
+          - python-version: '3.8'
+            tox-env: py38-django42
+          - python-version: '3.12'
+            tox-env: py312-django61
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Install Dependencies
-        run: |
-          pip install -U pip
-          pip install tox tox-gh-actions
-          pip install django==${{ matrix.django-version }}
+        run: python -m pip install tox
 
       - name: Run Tests
-        run: |
-          tox
+        env:
+          TOX_ENV: ${{ matrix.tox-env }}
+        run: python -m tox -e "$TOX_ENV"
