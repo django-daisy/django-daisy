@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Optional, Dict, Any
 from urllib.parse import parse_qs
@@ -11,6 +12,8 @@ from django.contrib.admin.templatetags.base import InclusionAdminNode
 from django.contrib.admin.views.main import PAGE_VAR
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist
+from django.db.models import JSONField
 from django.http import HttpRequest
 from django.template.loader import get_template
 from django.urls import reverse
@@ -18,6 +21,29 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe, SafeString
 
 register = template.Library()
+
+
+@register.inclusion_tag("fields/readonly_field.html")
+def readonly_field_contents(field):
+    """Render model JSON values as source while preserving other admin displays."""
+    name = field.field["field"]
+    instance = field.form.instance
+    fallback = {"field": field}
+    if not isinstance(name, str):
+        return fallback
+    try:
+        model_field = instance._meta.get_field(name)
+    except FieldDoesNotExist:
+        return fallback
+    if not isinstance(model_field, JSONField):
+        return fallback
+    try:
+        value = getattr(instance, model_field.attname)
+        source = json.dumps(value, cls=model_field.encoder, ensure_ascii=False, indent=2)
+    except (AttributeError, ObjectDoesNotExist, TypeError, ValueError):
+        return fallback
+    return {"source": source, "label": field.field["label"]}
+
 
 # Constants
 BOOLEAN_ICON_CLASSES = {

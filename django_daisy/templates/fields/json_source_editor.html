@@ -1,0 +1,8 @@
+{% load static %}
+<div class="w-full" data-json-source-editor="{% static 'admin/fields/json-editor/codemirror.bundle.js' %}">
+    {% include "django/forms/widgets/textarea.html" %}
+    <div data-json-editor-host hidden></div>
+    {% if not widget.attrs.disabled and not widget.attrs.readonly %}
+        <span class="text-sm text-error" role="status" data-json-editor-error></span>
+    {% endif %}
+</div>

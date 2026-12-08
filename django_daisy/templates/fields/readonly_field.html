@@ -1,0 +1,10 @@
+{% load static %}
+{% if source %}
+    <div class="w-full min-w-0" data-json-source-editor="{% static 'admin/fields/json-editor/codemirror.bundle.js' %}">
+        <pre class="font-mono text-sm overflow-auto" dir="ltr" tabindex="0"
+             aria-label="{{ label }}" data-json-preview-value>{{ source }}</pre>
+        <div data-json-editor-host hidden></div>
+    </div>
+{% else %}
+    {{ field.contents }}
+{% endif %}
