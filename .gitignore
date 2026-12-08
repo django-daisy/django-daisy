@@ -1,6 +1,7 @@
 node_modules/
 __pycache__/
 django_daisy.egg-info/
+/django_daisy/_version.py
 dist/
 .tox/
 .venv

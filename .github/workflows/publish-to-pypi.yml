@@ -24,7 +24,21 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
           python -m pip install dist/*.whl
-          python -c "from django_daisy.tools import ToolDispatcher; assert ToolDispatcher().tools"
+          python -I -c "from django_daisy.tools import ToolDispatcher; assert ToolDispatcher().tools"
+
+      - name: Verify package version matches the release tag
+        run: |
+          python -I - <<'PY'
+          from importlib.metadata import version
+          from os import environ
+
+          from packaging.version import Version
+
+          tag = environ["GITHUB_REF_NAME"]
+          built = version("django-daisy")
+          if Version(built) != Version(tag):
+              raise SystemExit(f"Package version {built} does not match release tag {tag}.")
+          PY
 
       - name: Publish to PyPI
         env:
