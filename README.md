@@ -1,6 +1,6 @@
 # Django Daisy v2.1 🌼
 
-![Test Status](https://github.com/hypy13/django-daisy/actions/workflows/tox_test.yml/badge.svg)
+![Test Status](https://github.com/django-daisy/django-daisy/actions/workflows/tox_test.yml/badge.svg)
 [![Published on Django Packages](https://img.shields.io/badge/Published%20on-Django%20Packages-0c3c26)](https://djangopackages.org/packages/p/django-daisy/)
 ![PyPI Downloads](https://badgen.net/pypi/dm/django-daisy)
 
@@ -21,7 +21,7 @@
 
 **RTL Demo:** https://hypy13-django-daisy.hf.space/fa/admin/
 
-![ScreenShot](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/change_form.png)
+![ScreenShot](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/change_form.png)
 
 ---
 
@@ -332,16 +332,16 @@ Use `django-tinymce-editor` to add rich text editing to Django Daisy. [PyPI](htt
 <summary><strong>View Gallery</strong></summary>
 
 **Listing View:**
-![Listing View](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/listing.png)
+![Listing View](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/listing.png)
 
 **Change Form:**
-![Change Form](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/change_form.png)
+![Change Form](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/change_form.png)
 
 **Mobile Responsive:**
-![Mobile View](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/mobile.png)
+![Mobile View](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/mobile.png)
 
 **Dark Theme:**
-![Dark Theme](https://raw.githubusercontent.com/hypy13/django-daisy/refs/heads/main/screenshots/dark_theme.png)
+![Dark Theme](https://raw.githubusercontent.com/django-daisy/django-daisy/refs/heads/main/screenshots/dark_theme.png)
 
 </details>
 
