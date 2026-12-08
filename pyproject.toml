@@ -26,10 +26,14 @@ dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://github.com/hypy13/django-daisy"
+Documentation = "https://hypy13.github.io/django-daisy-docs/"
 
 [tool.setuptools.packages.find]
 include = ["django_daisy*"]
 namespaces = false
+
+[tool.setuptools.package-data]
+django_daisy = ["docs/*.md"]
 
 [tool.setuptools_scm]
 version_file = "django_daisy/_version.py"

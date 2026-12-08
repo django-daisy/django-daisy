@@ -111,6 +111,25 @@ INSTALLED_APPS = [
 
 That's it! Your admin now has a modern, beautiful interface.
 
+### Using Django Daisy with an AI coding assistant
+
+The [developer guide](https://github.com/django-daisy/django-daisy/blob/main/django_daisy/docs/developer-guide.md)
+covers settings, admin customization, fields, dashboard hooks, and search.
+The wheel includes the guide for its own version, so you can use it offline.
+
+Run this from your Django project's Python environment to find the installed
+guide, then give the printed path to your assistant:
+
+```bash
+python -c "from importlib.util import find_spec; from pathlib import Path; print(Path(find_spec('django_daisy').origin).with_name('docs') / 'developer-guide.md')"
+```
+
+If your project uses an `AGENTS.md`, you can add this instruction:
+
+> When configuring Django Daisy, check the installed `django-daisy` version
+> and read `django_daisy/docs/developer-guide.md` from the project's Python
+> environment. Use the settings, imports, and extension hooks in that guide.
+
 ---
 
 ## 🎨 Customization
