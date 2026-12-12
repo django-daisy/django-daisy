@@ -42,6 +42,14 @@ body:dir(rtl) {
 
 /* ─── Form Elements ──────────────────────────────────────── */
 
+.aligned .form-row > div {
+    min-width: 0;
+}
+
+.aligned .readonly {
+    overflow-wrap: anywhere;
+}
+
 .input,
 .select,
 .checkbox,
