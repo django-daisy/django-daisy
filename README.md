@@ -34,7 +34,7 @@
 
 ## 📖 Documentation
 
-**Full documentation:** https://hypy13.github.io/django-daisy-docs/
+**Full documentation:** https://django-daisy.github.io/django-daisy-docs/
 
 ---
 
@@ -100,7 +100,7 @@ pip install django-daisy
 ### Development Install (GitHub)
 
 ```bash
-pip install -e git+https://github.com/hypy13/django-daisy.git#egg=django-daisy
+pip install -e git+https://github.com/django-daisy/django-daisy.git#egg=django-daisy
 ```
 
 ### Configuration
@@ -356,7 +356,7 @@ Use `django-tinymce-editor` to add rich text editing to Django Daisy. [PyPI](htt
 
 ## 🤝 Contributing
 
-Contributions are welcome! Submit issues, suggestions, or pull requests on [GitHub](https://github.com/hypy13/django-daisy).
+Contributions are welcome! Submit issues, suggestions, or pull requests on [GitHub](https://github.com/django-daisy/django-daisy).
 
 ---
 

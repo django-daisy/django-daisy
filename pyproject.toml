@@ -25,8 +25,8 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-Homepage = "https://github.com/hypy13/django-daisy"
-Documentation = "https://hypy13.github.io/django-daisy-docs/"
+Homepage = "https://github.com/django-daisy/django-daisy"
+Documentation = "https://django-daisy.github.io/django-daisy-docs/"
 
 [tool.setuptools.packages.find]
 include = ["django_daisy*"]
